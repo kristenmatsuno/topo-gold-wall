@@ -7,9 +7,11 @@ from datetime import datetime
 import matplotlib as mpl
 #from matplotlib.colors import LinearSegmentedColormap, ListedColormap
 mpl.rcParams['font.family'] = 'monospace'
-
-
 cmap = mpl.colormaps['rainbow'].resampled(15)
+
+# TODO:
+# - clean up coordinate inputs
+# - restructure each route as indiv class
 
 # Label font size
 label_fs = 6
@@ -21,9 +23,15 @@ markers = {
     'perma': 'o'
 }
 
+# Print new points selected on plot
+def interactive_points():
+    klicker = clicker(plt.gca(), ["mouse click"], markers=['*'])
+    plt.show()
+    points = klicker.get_positions()["mouse click"]
+    for point in points:
+        print(f'{point[0]} {point[1]}')
+
 # Returns grade on scale of 0-1
-# Min: 10a
-# Max: 13b
 def grade_norm(grade,xmin=9,xmax=13):
     # Get number
     out = re.findall(r'\d+|[a-zA-Z]+', grade)
@@ -32,7 +40,6 @@ def grade_norm(grade,xmin=9,xmax=13):
         letter = out[1]
         x += 0.25*(ord(letter) - 96)
     return (x-xmin)/(xmax-xmin) 
-
 
 
 def getImage(path, zoom=1):
@@ -651,7 +658,7 @@ class crag():
 if __name__=="__main__":
     gw = crag('Gold Wall')
 
-    gw.add_route('?',grade='11a',
+    gw.add_route('Barnacles of Gnarnia',grade='11a',
                  label_dx=20,label_dy=10,bolts='''
 3898.7 1045.9
 3898.7 1023.3
@@ -1748,9 +1755,4 @@ if __name__=="__main__":
 ''')
     
     gw.plot(savename='goldWall.pdf')
-
-    klicker = clicker(plt.gca(), ["mouse click"], markers=['*'])
-    plt.show()
-    points = klicker.get_positions()["mouse click"]
-    for point in points:
-        print(f'{point[0]} {point[1]}')
+    #interactive_points() 
